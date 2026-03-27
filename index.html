@@ -3,24 +3,118 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
-body { text-align:center; background:black; color:white; }
-button { padding:10px; margin:10px; }
+body { margin:0; background:#020617; overflow:hidden; }
+#game { width:100vw; height:100vh; position:relative; }
+
+.player, .enemy {
+  width:60px; height:60px;
+  position:absolute;
+}
+
+.player { background:cyan; left:50px; bottom:0; }
+.enemy { background:red; right:50px; bottom:0; }
+
+#controls {
+  position:absolute;
+  bottom:10px;
+  width:100%;
+  text-align:center;
+}
+button {
+  padding:15px;
+  margin:5px;
+  font-size:16px;
+}
 </style>
 </head>
 <body>
 
-<h1>Shinobi Tap Battle</h1>
-<p>HP: <span id="hp">100</span></p>
+<div id="game">
+  <div class="player" id="player"></div>
+  <div class="enemy" id="enemy"></div>
 
-<button onclick="hit()">Serang</button>
+  <div id="controls">
+    <button onclick="move(-1)">⬅️</button>
+    <button onclick="move(1)">➡️</button>
+    <button onclick="jump()">⬆️</button>
+    <button onclick="skill()">🔥</button>
+  </div>
+</div>
 
 <script>
+let player = document.getElementById("player");
+let enemy = document.getElementById("enemy");
+
+let px=50, py=0;
+let ex=300;
+let vy=0;
 let hp=100;
-function hit(){
- hp-=10;
- if(hp<=0){ hp=100; alert("Menang!"); }
- document.getElementById("hp").innerText=hp;
+
+function update(){
+  // gravity
+  vy -= 1;
+  py += vy;
+  if(py < 0){ py=0; vy=0; }
+
+  // enemy ngejar
+  if(ex > px) ex -= 1;
+  else ex += 1;
+
+  // collision
+  if(Math.abs(px-ex) < 50 && py===0){
+    hp -= 0.5;
+    if(hp<=0){
+      alert("Kalah!");
+      location.reload();
+    }
+  }
+
+  player.style.left = px+"px";
+  player.style.bottom = py+"px";
+  enemy.style.left = ex+"px";
+
+  requestAnimationFrame(update);
 }
+
+function move(dir){
+  px += dir*10;
+}
+
+function jump(){
+  if(py===0) vy = 15;
+}
+
+function skill(){
+  let ball = document.createElement("div");
+  ball.style.width="20px";
+  ball.style.height="20px";
+  ball.style.background="yellow";
+  ball.style.position="absolute";
+  ball.style.left=px+"px";
+  ball.style.bottom=py+"px";
+  document.getElementById("game").appendChild(ball);
+
+  let bx = px;
+
+  let interval = setInterval(()=>{
+    bx += 10;
+    ball.style.left = bx+"px";
+
+    if(Math.abs(bx-ex)<30){
+      enemy.style.background="orange";
+      setTimeout(()=>enemy.style.background="red",200);
+      clearInterval(interval);
+      ball.remove();
+    }
+
+    if(bx>window.innerWidth){
+      clearInterval(interval);
+      ball.remove();
+    }
+  },30);
+}
+
+update();
 </script>
 
 </body>
