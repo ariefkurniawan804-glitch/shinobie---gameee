@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body { text-align:center; background:black; color:white; }
+button { padding:10px; margin:10px; }
+</style>
+</head>
+<body>
+
+<h1>Shinobi Tap Battle</h1>
+<p>HP: <span id="hp">100</span></p>
+
+<button onclick="hit()">Serang</button>
+
+<script>
+let hp=100;
+function hit(){
+ hp-=10;
+ if(hp<=0){ hp=100; alert("Menang!"); }
+ document.getElementById("hp").innerText=hp;
+}
+</script>
+
+</body>
+</html>
